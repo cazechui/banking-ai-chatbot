@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Sliders, Layers, BarChart3, History, Settings, LucideIcon } from 'lucide-react';
+import { Sliders, Layers, BarChart3, History, Settings, LucideIcon, MessageSquare } from 'lucide-react';
 import { BotConfigurator } from './components/BotConfigurator';
 import { ChatPreview } from './components/ChatPreview';
 import { DepartmentHub } from './components/DepartmentHub';
@@ -9,7 +9,7 @@ import { DEFAULT_CONFIG } from './constants';
 
 // Mock Analytics Component
 const AnalyticsDashboard = () => (
-  <div className="p-8 space-y-8 max-w-5xl mx-auto w-full">
+  <div className="p-4 lg:p-8 space-y-6 lg:space-y-8 max-w-5xl mx-auto w-full">
     <div className="flex items-center justify-between mb-6">
       <h2 className="text-2xl font-bold text-slate-800">Performance Analytics</h2>
       <div className="flex gap-2">
@@ -23,7 +23,7 @@ const AnalyticsDashboard = () => (
 
     {/* KPIs */}
     <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <p className="text-sm text-slate-500 font-medium uppercase tracking-wider">Total Sessions</p>
         <p className="text-3xl font-bold text-slate-800 mt-2">1,248</p>
         <div className="flex items-center mt-2 text-xs text-green-600 font-medium">
@@ -31,7 +31,7 @@ const AnalyticsDashboard = () => (
           12% vs last week
         </div>
       </div>
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <p className="text-sm text-slate-500 font-medium uppercase tracking-wider">Escalation Rate</p>
         <p className="text-3xl font-bold text-slate-800 mt-2">8.4%</p>
         <div className="flex items-center mt-2 text-xs text-green-600 font-medium">
@@ -39,14 +39,14 @@ const AnalyticsDashboard = () => (
           -2.1% improvement
         </div>
       </div>
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <p className="text-sm text-slate-500 font-medium uppercase tracking-wider">Avg. CSAT Score</p>
         <p className="text-3xl font-bold text-slate-800 mt-2">4.8<span className="text-lg text-slate-400 font-normal">/5</span></p>
         <div className="flex items-center mt-2 text-xs text-slate-500 font-medium">
            Based on 850 reviews
         </div>
       </div>
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <p className="text-sm text-slate-500 font-medium uppercase tracking-wider">Avg. Response Time</p>
         <p className="text-3xl font-bold text-slate-800 mt-2">1.2s</p>
         <div className="flex items-center mt-2 text-xs text-blue-600 font-medium">
@@ -58,7 +58,7 @@ const AnalyticsDashboard = () => (
 
     {/* Charts Area */}
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h3 className="font-semibold text-slate-800 mb-4">Top User Intents</h3>
         <div className="space-y-4">
           {[
@@ -81,7 +81,7 @@ const AnalyticsDashboard = () => (
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h3 className="font-semibold text-slate-800 mb-4">Escalation Reasons</h3>
         <div className="flex items-center justify-center h-48">
            <div className="text-center text-slate-400 text-sm italic">
@@ -116,9 +116,10 @@ export default function App() {
   const [config, setConfig] = useState<BotConfiguration>(DEFAULT_CONFIG);
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeTab, setActiveTab] = useState('config');
+  const [showPreviewOnMobile, setShowPreviewOnMobile] = useState(false);
 
   return (
-    <div className="flex h-screen w-full bg-[#f8f9fc] text-slate-900 font-sans">
+    <div className="flex h-[100dvh] w-full bg-[#f8f9fc] text-slate-900 font-sans flex-col lg:flex-row">
       {/* Sidebar */}
       <div className="hidden lg:flex flex-col w-24 bg-white items-center py-8 justify-between flex-shrink-0 z-20 border-r border-slate-100 shadow-sm">
         <div className="flex flex-col items-center gap-10 w-full">
@@ -169,13 +170,14 @@ export default function App() {
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
         
         {/* Left Panel: Dynamic Content based on Tab */}
-        <div className="w-full lg:w-7/12 h-full overflow-y-auto bg-[#f8f9fc] scrollbar-hide">
+        <div className={`w-full lg:w-7/12 h-full overflow-y-auto bg-[#f8f9fc] scrollbar-hide ${showPreviewOnMobile ? 'hidden lg:block' : 'block'}`}>
           {activeTab === 'config' && (
              <BotConfigurator 
               config={config} 
               onUpdate={setConfig} 
               isGenerating={isGenerating}
               setIsGenerating={setIsGenerating}
+              onGoToPreview={() => setShowPreviewOnMobile(true)}
             />
           )}
           {activeTab === 'analytics' && <AnalyticsDashboard />}
@@ -185,14 +187,36 @@ export default function App() {
         </div>
 
         {/* Right Panel: Preview (Always visible for Config, optional for others) */}
-        <div className="w-full lg:w-5/12 h-full bg-[#f8f9fc] border-l border-slate-100 z-10 flex flex-col p-6">
-          <div className="w-full h-full bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col relative">
+        <div className={`w-full lg:w-5/12 h-full bg-[#f8f9fc] border-l border-slate-100 z-10 flex-col p-4 lg:p-6 ${showPreviewOnMobile ? 'flex' : 'hidden lg:flex'}`}>
+          <div className="w-full h-full bg-white rounded-3xl lg:rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col relative">
             <ChatPreview config={config} />
           </div>
         </div>
 
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <div className="lg:hidden flex items-center justify-around bg-white border-t border-slate-200 p-2 pb-4 z-40">
+        <MobileNavButton active={activeTab === 'config' && !showPreviewOnMobile} onClick={() => {setActiveTab('config'); setShowPreviewOnMobile(false);}} icon={Sliders} label="Config" />
+        <MobileNavButton active={activeTab === 'departments' && !showPreviewOnMobile} onClick={() => {setActiveTab('departments'); setShowPreviewOnMobile(false);}} icon={Layers} label="Depts" />
+        <MobileNavButton active={activeTab === 'analytics' && !showPreviewOnMobile} onClick={() => {setActiveTab('analytics'); setShowPreviewOnMobile(false);}} icon={BarChart3} label="Stats" />
+        <MobileNavButton active={showPreviewOnMobile} onClick={() => setShowPreviewOnMobile(true)} icon={MessageSquare} label="Chatbot Preview" />
+      </div>
     </div>
+  );
+}
+
+function MobileNavButton({ active, onClick, icon: Icon, label }: { active: boolean, onClick: () => void, icon: LucideIcon, label: string }) {
+  return (
+    <button 
+      onClick={onClick}
+      className={`flex flex-col items-center justify-center w-full py-2 ${
+        active ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'
+      }`}
+    >
+      <Icon className="w-5 h-5 mb-1" />
+      <span className="text-[10px] font-medium">{label}</span>
+    </button>
   );
 }
 

@@ -49,7 +49,7 @@ export const DepartmentHub: React.FC<DepartmentHubProps> = ({ config, onUpdate }
   });
 
   return (
-    <div className="p-8 space-y-8 max-w-5xl mx-auto w-full">
+    <div className="p-4 lg:p-6 lg:p-8 space-y-6 lg:space-y-8 max-w-5xl mx-auto w-full">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-3xl font-bold text-slate-800">Department Hub</h2>
@@ -58,7 +58,7 @@ export const DepartmentHub: React.FC<DepartmentHubProps> = ({ config, onUpdate }
       </div>
 
       <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-        <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between">
+        <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,7 +83,7 @@ export const DepartmentHub: React.FC<DepartmentHubProps> = ({ config, onUpdate }
           </div>
         </div>
         
-        <div className="p-8">
+        <div className="p-6 lg:p-8">
           {docs.length === 0 ? (
             <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">

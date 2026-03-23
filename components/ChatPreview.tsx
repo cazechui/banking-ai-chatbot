@@ -400,7 +400,7 @@ export const ChatPreview: React.FC<ChatPreviewProps> = ({ config }) => {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-100/50">
+      <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-6 bg-slate-100/50">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-8 opacity-70">
             <div className="w-24 h-24 bg-slate-200 rounded-full flex items-center justify-center mb-6 text-slate-400">
@@ -532,7 +532,7 @@ export const ChatPreview: React.FC<ChatPreviewProps> = ({ config }) => {
       </div>
 
       {/* Input Area */}
-      <div className="p-4 bg-white border-t border-slate-200">
+      <div className="p-3 lg:p-4 bg-white border-t border-slate-200">
         <div className="relative flex items-center gap-2">
           <input 
             type="text" 
@@ -540,8 +540,12 @@ export const ChatPreview: React.FC<ChatPreviewProps> = ({ config }) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={!config.systemInstruction || isLoading || !!pendingToolCall}
-            placeholder={pendingToolCall ? "Waiting for tool approval..." : config.systemInstruction ? "Type your message..." : "Generate instructions first"}
-            className="flex-1 py-3 px-4 bg-slate-50 border-0 rounded-full focus:ring-2 focus:ring-blue-100 focus:bg-white transition text-sm disabled:opacity-50"
+            placeholder={pendingToolCall ? "Waiting for tool approval..." : config.systemInstruction ? "Type your message..." : "⚠️ Generate AI Core Directives first to start chatting"}
+            className={`flex-1 py-3 px-4 border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-100 focus:bg-white transition text-sm disabled:opacity-80 ${
+              !config.systemInstruction 
+                ? 'bg-red-50 border-red-200 text-red-800 placeholder-red-500 font-medium cursor-not-allowed' 
+                : 'bg-slate-50 border-transparent text-slate-800'
+            }`}
           />
           <button 
             onClick={() => handleSend()}

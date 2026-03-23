@@ -9,17 +9,28 @@ interface BotConfiguratorProps {
   onUpdate: (newConfig: BotConfiguration) => void;
   isGenerating: boolean;
   setIsGenerating: (loading: boolean) => void;
+  onGoToPreview?: () => void;
 }
 
 export const BotConfigurator: React.FC<BotConfiguratorProps> = ({ 
   config, 
   onUpdate, 
   isGenerating,
-  setIsGenerating 
+  setIsGenerating,
+  onGoToPreview
 }) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [processingState, setProcessingState] = useState<{status: 'idle' | 'chunking' | 'embedding', filename: string}>({status: 'idle', filename: ''});
+
+  React.useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   const processFiles = async (newFiles: File[]) => {
     setError(null);
@@ -197,21 +208,23 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
   return (
     <div className="flex flex-col min-h-full pb-10">
       {/* Header */}
-      <div className="px-8 py-8 bg-[#f8f9fc]/95 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200/50">
-        <h2 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+      <div className="px-4 lg:px-6 py-5 lg:px-8 lg:py-6 lg:py-8 bg-[#f8f9fc]/95 backdrop-blur-sm sticky top-0 z-10 border-b border-slate-200/50">
+        <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-3">
           Financial RAG AI chatbots
         </h2>
         <p className="text-slate-500 mt-2 text-sm">Build and configure specialized AI agents grounded securely in your internal knowledge base.</p>
       </div>
 
-      <div className="px-8 pb-10 space-y-8 max-w-4xl mx-auto w-full">
+      <div className="px-4 lg:px-8 pb-10 space-y-6 lg:space-y-8 max-w-4xl mx-auto w-full">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-2xl flex items-center justify-between animate-fade-in">
+          <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-white border-2 border-red-500 text-red-700 px-6 py-4 rounded-2xl flex items-center justify-between shadow-2xl animate-fade-in-up">
             <div className="flex items-center gap-3">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              <span className="text-sm font-medium">{error}</span>
+              <div className="bg-red-100 p-2 rounded-full shrink-0">
+                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+              <span className="text-sm font-bold">{error}</span>
             </div>
-            <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600">
+            <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 shrink-0 ml-4 p-1">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
@@ -219,7 +232,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
         
         {/* SECTION 0: DEPARTMENT */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+          <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -227,7 +240,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Select Department</h3>
           </div>
-          <div className="p-8">
+          <div className="p-6 lg:p-8">
             <div className="relative">
               <select 
                 className="w-full appearance-none rounded-2xl bg-slate-50 border-transparent py-4 pl-4 pr-10 text-base font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:bg-white transition shadow-sm"
@@ -251,7 +264,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 1: IDENTITY */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+          <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
@@ -260,7 +273,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             <h3 className="font-semibold text-slate-800 text-lg">Agent Persona & AI Engine</h3>
           </div>
           
-          <div className="p-8 space-y-6">
+          <div className="p-6 lg:p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Bot Name</label>
@@ -304,7 +317,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 2: KNOWLEDGE BASE (RAG) */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-           <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+           <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -312,7 +325,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Department Knowledge Base (RAG)</h3>
           </div>
-          <div className="p-8 space-y-8">
+          <div className="p-6 lg:p-8 space-y-8">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">Upload Department Documents</label>
               <p className="text-xs text-slate-500 mb-4 leading-relaxed">
@@ -404,7 +417,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 3: STRATEGY */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-           <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+           <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-slate-100 rounded-xl text-slate-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -412,7 +425,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Strategy & Behavior</h3>
           </div>
-          <div className="p-8 space-y-6">
+          <div className="p-6 lg:p-8 space-y-6">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">Primary Goal</label>
               <textarea 
@@ -441,7 +454,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 4: AGENT SKILLS (TOOLS) */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+          <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
@@ -449,7 +462,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Agent Skills & Tools</h3>
           </div>
-          <div className="p-8 space-y-6">
+          <div className="p-6 lg:p-8 space-y-6">
             <p className="text-sm text-slate-600 mb-4">
               Enable "Agentic" capabilities. When enabled, the bot can call these tools to perform actions or fetch real-time data.
             </p>
@@ -486,7 +499,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
          {/* SECTION 5: ESCALATION & HANDOFF */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+          <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-xl text-blue-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -494,7 +507,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Human Handoff & Escalation</h3>
           </div>
-          <div className="p-8 space-y-6">
+          <div className="p-6 lg:p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-slate-700 mb-2">Target Department for Handoff</label>
@@ -538,7 +551,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 6: SECURITY */}
         <section className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-           <div className="px-8 py-6 border-b border-slate-50 flex items-center gap-3">
+           <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-50 flex items-center gap-3">
             <div className="p-2 bg-slate-100 rounded-xl text-slate-500">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -546,7 +559,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">Safety & Compliance</h3>
           </div>
-          <div className="p-8 space-y-8">
+          <div className="p-6 lg:p-8 space-y-8">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-3">Compliance Level</label>
               <div className="flex gap-4">
@@ -604,7 +617,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
 
         {/* SECTION 7: CORE SYSTEM */}
         <section className="bg-slate-900 rounded-3xl shadow-xl border border-slate-800 overflow-hidden relative">
-          <div className="px-8 py-6 border-b border-slate-800 flex justify-between items-center">
+          <div className="px-6 py-5 lg:px-8 lg:py-6 border-b border-slate-800 flex justify-between items-center">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-slate-800 rounded-xl text-blue-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -614,26 +627,37 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
               <h3 className="font-semibold text-white text-lg">AI Core Directives</h3>
             </div>
             
-            <button 
-              onClick={handleGenerateInstruction}
-              disabled={isGenerating}
-              className="group flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-900/50 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {isGenerating ? (
-                <>
-                  <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Generating Directives...
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                  Generate Directives
-                </>
+            <div className="flex items-center gap-2">
+              {onGoToPreview && config.systemInstruction && (
+                <button
+                  onClick={onGoToPreview}
+                  className="lg:hidden flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-emerald-900/50"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                  Chatbot Preview
+                </button>
               )}
-            </button>
+              <button 
+                onClick={handleGenerateInstruction}
+                disabled={isGenerating}
+                className="group flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-900/50 disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isGenerating ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                    Generate Directives
+                  </>
+                )}
+              </button>
+            </div>
           </div>
           
           <div className="p-0">
@@ -642,7 +666,7 @@ export const BotConfigurator: React.FC<BotConfiguratorProps> = ({
                 value={config.systemInstruction}
                 onChange={(e) => onUpdate({...config, systemInstruction: e.target.value})}
                 rows={12}
-                className="w-full p-8 text-sm font-mono bg-transparent text-slate-300 focus:outline-none resize-none leading-relaxed custom-scrollbar"
+                className="w-full p-6 lg:p-8 text-sm font-mono bg-transparent text-slate-300 focus:outline-none resize-none leading-relaxed custom-scrollbar"
                 placeholder="// Generate directives to see the system prompt here..."
               />
               <div className="absolute bottom-4 right-6 text-xs text-slate-500 font-mono bg-slate-900/80 px-2 py-1 rounded backdrop-blur-sm">
